@@ -1,3 +1,7 @@
-from django.shortcuts import render
+from rest_framework.viewsets import ModelViewSet
+from .models import Medico
+from .serializers import MedicoSerializer
 
-# Create your views here.
+class MedicoViewSet(ModelViewSet):
+    queryset = Medico.objects.all()
+    serializer_class = MedicoSerializer
