@@ -5,7 +5,8 @@ import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class MedicosApiService {
-  private baseUrl = 'http://localhost:8000/api/medicos/';
+  // Usar proxy Angular: /api -> http://localhost:8000
+  private baseUrl = '/api/medicos/';
 
   constructor(private http: HttpClient) {}
 
