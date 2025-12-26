@@ -4,19 +4,43 @@
   {{ error }}
 </div>
 
-<div *ngIf="proximas.length > 0" style="border:1px solid #999; padding:8px; margin:10px 0;">
-  <b>Alertas (próximas 24h):</b>
-  <ul>
-    <li *ngFor="let c of proximas">
-      {{ c.paciente }} — {{ medicoLabel(c.medico) }} — {{ c.fecha_hora }} — {{ c.estado }}
-    </li>
-  </ul>
-</div>
+<!-- Alertas -->
+<mat-card *ngIf="proximas.length > 0" style="margin: 12px 0;">
+  <mat-card-title>Alertas (próximas 24h)</mat-card-title>
+  <mat-card-content>
+    <ul style="margin:0; padding-left: 18px;">
+      <li *ngFor="let c of proximas">
+        {{ c.paciente }} — {{ medicoLabel(c.medico) }} — {{ c.fecha_hora }} — {{ c.estado }}
+      </li>
+    </ul>
+  </mat-card-content>
+</mat-card>
 
-<div *ngIf="stats" style="border:1px solid #999; padding:8px; margin:10px 0;">
-  <b>Stats</b>
-  <div><b>Semanas:</b> {{ stats.by_week.length }} registros</div>
-  <div><b>Meses:</b> {{ stats.by_month.length }} registros</div>
+<!-- Stats -->
+<div *ngIf="stats" style="display:flex; gap:12px; flex-wrap:wrap; margin: 12px 0;">
+  <mat-card style="min-width: 260px; flex:1;">
+    <mat-card-title>Citas por semana</mat-card-title>
+    <mat-card-content>
+      <div *ngIf="stats.by_week.length === 0">Sin datos</div>
+      <ul *ngIf="stats.by_week.length > 0" style="margin:0; padding-left: 18px;">
+        <li *ngFor="let w of stats.by_week">
+          {{ w.w }} : {{ w.total }}
+        </li>
+      </ul>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card style="min-width: 260px; flex:1;">
+    <mat-card-title>Citas por mes</mat-card-title>
+    <mat-card-content>
+      <div *ngIf="stats.by_month.length === 0">Sin datos</div>
+      <ul *ngIf="stats.by_month.length > 0" style="margin:0; padding-left: 18px;">
+        <li *ngFor="let m of stats.by_month">
+          {{ m.m }} : {{ m.total }}
+        </li>
+      </ul>
+    </mat-card-content>
+  </mat-card>
 </div>
 
 <!-- Formulario -->

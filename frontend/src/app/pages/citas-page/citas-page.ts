@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatCardModule } from '@angular/material/card';
 
 import { Medico } from '../../shared/models/medico.model';
 import { Cita } from '../../shared/models/cita.model';
@@ -17,7 +18,7 @@ import { CitaCalendar } from '../../shared/components/cita-calendar/cita-calenda
 @Component({
   selector: 'app-citas-page',
   standalone: true,
-  imports: [CommonModule, MatSnackBarModule, CitaForm, CitaList, CitaCalendar],
+  imports: [CommonModule, MatSnackBarModule, MatCardModule, CitaForm, CitaList, CitaCalendar],
   templateUrl: './citas-page.html',
   styleUrl: './citas-page.scss',
 })
@@ -137,7 +138,6 @@ export class CitasPage implements OnInit {
           { duration: 4000 }
         );
 
-        // dejamos error visible también en la vista
         this.error =
           'No se pudo crear la cita. Verifica traslape (mismo médico y hora) y vuelve a intentar.';
       },
