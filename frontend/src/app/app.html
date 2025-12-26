@@ -1,11 +1,12 @@
-<h1>SaludPlus – Agenda Médica</h1>
+<mat-toolbar color="primary">
+  <span>SaludPlus</span>
+  <span style="flex: 1 1 auto;"></span>
 
-<nav style="margin-bottom: 16px;">
-  <a routerLink="/agenda" style="margin-right: 10px;">Agenda</a>
-  <a routerLink="/medicos" style="margin-right: 10px;">Médicos</a>
-  <a routerLink="/citas">Citas</a>
-</nav>
+  <a mat-button routerLink="/agenda">Agenda</a>
+  <a mat-button routerLink="/medicos">Médicos</a>
+  <a mat-button routerLink="/citas">Citas</a>
+</mat-toolbar>
 
-<hr />
-
-<router-outlet></router-outlet>
+<div style="padding: 16px;">
+  <router-outlet></router-outlet>
+</div>
