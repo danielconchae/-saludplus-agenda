@@ -1,2 +1,43 @@
 <h2>Citas</h2>
-<p>Ruta /citas OK</p>
+
+<div *ngIf="error" style="border:1px solid #c00; padding:8px; margin:10px 0;">
+  {{ error }}
+</div>
+
+<div *ngIf="proximas.length > 0" style="border:1px solid #999; padding:8px; margin:10px 0;">
+  <b>Alertas (próximas 24h):</b>
+  <ul>
+    <li *ngFor="let c of proximas">
+      {{ c.paciente }} — {{ medicoLabel(c.medico) }} — {{ c.fecha_hora }} — {{ c.estado }}
+    </li>
+  </ul>
+</div>
+
+<div *ngIf="stats" style="border:1px solid #999; padding:8px; margin:10px 0;">
+  <b>Stats</b>
+  <div><b>Semanas:</b> {{ stats.by_week.length }} registros</div>
+  <div><b>Meses:</b> {{ stats.by_month.length }} registros</div>
+</div>
+
+<!-- Formulario -->
+<app-cita-form
+  [medicos]="medicos"
+  (createCita)="onCreateCita($event)">
+</app-cita-form>
+
+<hr />
+
+<!-- Filtros + Lista -->
+<app-cita-list
+  [medicos]="medicos"
+  [citas]="citas"
+  (filtersChange)="onFiltersChange($event)">
+</app-cita-list>
+
+<hr />
+
+<!-- Calendario simple -->
+<app-cita-calendar
+  [medicos]="medicos"
+  [citas]="citas">
+</app-cita-calendar>
