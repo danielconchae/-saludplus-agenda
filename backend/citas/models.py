@@ -1,5 +1,7 @@
 from django.db import models
+from django.core.exceptions import ValidationError
 from medicos.models import Medico
+
 
 class Cita(models.Model):
 
@@ -26,5 +28,15 @@ class Cita(models.Model):
             )
         ]
 
+    def clean(self):
+        # Validación
+        qs = Cita.objects.filter(medico=self.medico, fecha_hora=self.fecha_hora).exclude(pk=self.pk)
+        if qs.exists():
+            raise ValidationError("Ya existe una cita para este médico en esa fecha y hora.")
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        return super().save(*args, **kwargs)
+
     def __str__(self):
-        return f"{self.paciente} - {self.medico.nombre} - {self.fecha_hora}"
+        return f"{self.paciente} - {self.medico.nombre} - {self.fecha_hora} ({self.estado})"

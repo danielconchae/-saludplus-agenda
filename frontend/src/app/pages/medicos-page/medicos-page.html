@@ -1,0 +1,17 @@
+<h2>Médicos</h2>
+
+<p><b>cantidad:</b> {{ medicos.length }}</p>
+
+<div *ngIf="!error && medicos.length === 0" style="padding:8px; border:1px solid #999; margin:10px 0;">
+  Cargando...
+</div>
+
+<div *ngIf="error" style="border:1px solid #c00; padding:8px; margin:10px 0;">
+  {{ error }}
+</div>
+
+<ul *ngIf="medicos.length > 0 && !error">
+  <li *ngFor="let m of medicos">
+    {{ m.nombre }} — {{ m.especialidad }}
+  </li>
+</ul>

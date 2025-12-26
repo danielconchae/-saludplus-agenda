@@ -1,0 +1,41 @@
+<h3>Registrar cita</h3>
+
+<div style="display:grid; gap:12px; max-width: 760px;">
+  <mat-form-field appearance="outline">
+    <mat-label>Paciente</mat-label>
+    <input matInput [(ngModel)]="paciente" placeholder="Nombre del paciente" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Médico</mat-label>
+    <mat-select [(ngModel)]="medicoId">
+      <mat-option [value]="null">-- Selecciona --</mat-option>
+      <mat-option *ngFor="let m of medicos" [value]="m.id">
+        {{ m.nombre }} — {{ m.especialidad }}
+      </mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <div style="display:flex; gap:12px; flex-wrap: wrap;">
+    <mat-form-field appearance="outline" style="flex:1; min-width: 220px;">
+      <mat-label>Fecha</mat-label>
+      <input matInput type="date" [(ngModel)]="fecha" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" style="flex:1; min-width: 220px;">
+      <mat-label>Hora</mat-label>
+      <input matInput type="time" [(ngModel)]="hora" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" style="flex:1; min-width: 220px;">
+      <mat-label>Estado</mat-label>
+      <mat-select [(ngModel)]="estado">
+        <mat-option *ngFor="let e of estados" [value]="e">{{ e }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div>
+    <button mat-raised-button color="primary" (click)="submit()">Crear cita</button>
+  </div>
+</div>

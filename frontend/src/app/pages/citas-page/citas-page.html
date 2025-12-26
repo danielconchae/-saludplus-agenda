@@ -1,0 +1,71 @@
+<h2>Citas</h2>
+
+<div *ngIf="error" style="border:1px solid #c00; padding:8px; margin:10px 0;">
+  {{ error }}
+</div>
+
+<!-- Alertas -->
+<mat-card *ngIf="proximas.length > 0" style="margin: 12px 0;">
+  <mat-card-title>Alertas (próximas 24h)</mat-card-title>
+  <mat-card-content>
+    <ul style="margin:0; padding-left: 18px;">
+      <li *ngFor="let c of proximas">
+        {{ c.paciente }} — {{ medicoLabel(c.medico) }} — {{ c.fecha_hora }} — {{ c.estado }}
+      </li>
+    </ul>
+  </mat-card-content>
+</mat-card>
+
+<!-- Stats -->
+<div *ngIf="stats" style="display:flex; gap:12px; flex-wrap:wrap; margin: 12px 0;">
+  <mat-card style="min-width: 260px; flex:1;">
+    <mat-card-title>Citas por semana</mat-card-title>
+    <mat-card-content>
+      <div *ngIf="stats.by_week.length === 0">Sin datos</div>
+      <ul *ngIf="stats.by_week.length > 0" style="margin:0; padding-left: 18px;">
+        <li *ngFor="let w of stats.by_week">
+          {{ w.w }} : {{ w.total }}
+        </li>
+      </ul>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card style="min-width: 260px; flex:1;">
+    <mat-card-title>Citas por mes</mat-card-title>
+    <mat-card-content>
+      <div *ngIf="stats.by_month.length === 0">Sin datos</div>
+      <ul *ngIf="stats.by_month.length > 0" style="margin:0; padding-left: 18px;">
+        <li *ngFor="let m of stats.by_month">
+          {{ m.m }} : {{ m.total }}
+        </li>
+      </ul>
+    </mat-card-content>
+  </mat-card>
+</div>
+
+<!-- Formulario (con prefill desde calendario) -->
+<app-cita-form
+  [medicos]="medicos"
+  [prefillMedicoId]="draft.medicoId"
+  [prefillFecha]="draft.fecha"
+  [prefillHora]="draft.hora"
+  (createCita)="onCreateCita($event)">
+</app-cita-form>
+
+<hr />
+
+<!-- Filtros + Lista -->
+<app-cita-list
+  [medicos]="medicos"
+  [citas]="citas"
+  (filtersChange)="onFiltersChange($event)">
+</app-cita-list>
+
+<hr />
+
+<!-- Calendario (emite slot seleccionado) -->
+<app-cita-calendar
+  [medicos]="medicos"
+  [citas]="citas"
+  (pickSlot)="onPickSlot($event)">
+</app-cita-calendar>

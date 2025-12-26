@@ -1,0 +1,55 @@
+<h3>Calendario (reservadas vs disponibles)</h3>
+
+<div style="display:flex; gap:12px; flex-wrap:wrap; align-items: center; margin-bottom: 12px;">
+  <mat-form-field appearance="outline" style="min-width: 220px;">
+    <mat-label>Día</mat-label>
+    <input matInput type="date" [(ngModel)]="selectedDate" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline" style="min-width: 260px;">
+    <mat-label>Médico</mat-label>
+    <mat-select [(ngModel)]="medicoId">
+      <mat-option [value]="null">-- Selecciona --</mat-option>
+      <mat-option *ngFor="let m of medicos" [value]="m.id">
+        {{ m.nombre }} — {{ m.especialidad }}
+      </mat-option>
+    </mat-select>
+  </mat-form-field>
+</div>
+
+<div *ngIf="!selectedDate || !medicoId">
+  Selecciona una fecha y un médico para ver disponibilidad.
+</div>
+
+<div *ngIf="selectedDate && medicoId">
+  <div style="margin-bottom: 10px;">
+    <b>{{ medicoLabel(medicoId!) }}</b> — {{ selectedDate }}
+  </div>
+
+  <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:10px;">
+    <div *ngFor="let s of slotsDelDia"
+         style="border:1px solid #e0e0e0; border-radius:8px; padding:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div><b>{{ s.time }}</b></div>
+
+        <button
+          *ngIf="!s.reserved"
+          mat-stroked-button
+          color="primary"
+          (click)="onPick(s.time)">
+          Agendar
+        </button>
+      </div>
+
+      <div *ngIf="!s.reserved" style="margin-top:6px;">
+        <span style="font-weight:600;">DISPONIBLE</span>
+      </div>
+
+      <div *ngIf="s.reserved" style="margin-top:6px;">
+        <div><span style="font-weight:600;">RESERVADO</span></div>
+        <div>Paciente: {{ s.paciente }}</div>
+        <div>Estado: {{ s.estado }}</div>
+      </div>
+    </div>
+  </div>
+</div>
