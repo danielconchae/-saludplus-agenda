@@ -26,10 +26,20 @@
     <b>{{ medicoLabel(medicoId!) }}</b> — {{ selectedDate }}
   </div>
 
-  <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:10px;">
+  <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:10px;">
     <div *ngFor="let s of slotsDelDia"
          style="border:1px solid #e0e0e0; border-radius:8px; padding:10px;">
-      <div><b>{{ s.time }}</b></div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div><b>{{ s.time }}</b></div>
+
+        <button
+          *ngIf="!s.reserved"
+          mat-stroked-button
+          color="primary"
+          (click)="onPick(s.time)">
+          Agendar
+        </button>
+      </div>
 
       <div *ngIf="!s.reserved" style="margin-top:6px;">
         <span style="font-weight:600;">DISPONIBLE</span>

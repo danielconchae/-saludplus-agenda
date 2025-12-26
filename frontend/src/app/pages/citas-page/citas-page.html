@@ -43,9 +43,12 @@
   </mat-card>
 </div>
 
-<!-- Formulario -->
+<!-- Formulario (con prefill desde calendario) -->
 <app-cita-form
   [medicos]="medicos"
+  [prefillMedicoId]="draft.medicoId"
+  [prefillFecha]="draft.fecha"
+  [prefillHora]="draft.hora"
   (createCita)="onCreateCita($event)">
 </app-cita-form>
 
@@ -60,8 +63,9 @@
 
 <hr />
 
-<!-- Calendario simple -->
+<!-- Calendario (emite slot seleccionado) -->
 <app-cita-calendar
   [medicos]="medicos"
-  [citas]="citas">
+  [citas]="citas"
+  (pickSlot)="onPickSlot($event)">
 </app-cita-calendar>

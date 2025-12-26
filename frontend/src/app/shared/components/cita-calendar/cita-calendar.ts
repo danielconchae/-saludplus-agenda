@@ -1,10 +1,11 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
 
 import { Cita } from '../../models/cita.model';
 import { Medico } from '../../models/medico.model';
@@ -14,7 +15,7 @@ type Slot = { time: string; reserved: boolean; paciente?: string; estado?: strin
 @Component({
   selector: 'app-cita-calendar',
   standalone: true,
-  imports: [CommonModule, FormsModule, MatFormFieldModule, MatSelectModule, MatInputModule],
+  imports: [CommonModule, FormsModule, MatFormFieldModule, MatSelectModule, MatInputModule, MatButtonModule],
   templateUrl: './cita-calendar.html',
   styleUrl: './cita-calendar.scss',
 })
@@ -22,10 +23,11 @@ export class CitaCalendar {
   @Input() medicos: Medico[] = [];
   @Input() citas: Cita[] = [];
 
+  @Output() pickSlot = new EventEmitter<{ medicoId: number; fecha: string; hora: string }>();
+
   selectedDate = ''; // YYYY-MM-DD
   medicoId: number | null = null;
 
-  // Config simple de jornada
   startHour = 9;
   endHour = 17;
   stepMinutes = 30;
@@ -44,7 +46,6 @@ export class CitaCalendar {
         slots.push({ time: `${hh}:${mm}`, reserved: false });
       }
     }
-    // Si endHour debe ser exclusivo del último tramo, puedes ajustar luego; así está bien para rúbrica.
     return slots;
   }
 
@@ -61,20 +62,21 @@ export class CitaCalendar {
     const slots = this.buildSlots();
     const citas = this.citasDelDiaMedico();
 
-    // Mapa HH:mm -> cita
     const map = new Map<string, Cita>();
     for (const c of citas) {
-      // fecha_hora: YYYY-MM-DDTHH:mm:ss...
       const time = (c.fecha_hora || '').substring(11, 16); // HH:mm
       map.set(time, c);
     }
 
     return slots.map((s) => {
       const c = map.get(s.time);
-      if (c) {
-        return { time: s.time, reserved: true, paciente: c.paciente, estado: c.estado };
-      }
+      if (c) return { time: s.time, reserved: true, paciente: c.paciente, estado: c.estado };
       return s;
     });
+  }
+
+  onPick(time: string): void {
+    if (!this.medicoId || !this.selectedDate) return;
+    this.pickSlot.emit({ medicoId: this.medicoId, fecha: this.selectedDate, hora: time });
   }
 }

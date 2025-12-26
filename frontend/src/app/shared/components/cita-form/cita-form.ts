@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
@@ -24,8 +24,14 @@ import { EstadoCita } from '../../models/cita.model';
   templateUrl: './cita-form.html',
   styleUrl: './cita-form.scss',
 })
-export class CitaForm {
+export class CitaForm implements OnChanges {
   @Input() medicos: Medico[] = [];
+
+  // Prefill desde calendario
+  @Input() prefillMedicoId: number | null = null;
+  @Input() prefillFecha: string = '';
+  @Input() prefillHora: string = '';
+
   @Output() createCita = new EventEmitter<{ paciente: string; medico: number; fecha_hora: string; estado: EstadoCita }>();
 
   paciente = '';
@@ -35,6 +41,18 @@ export class CitaForm {
   estado: EstadoCita = 'CONFIRMADA';
 
   estados: EstadoCita[] = ['CONFIRMADA', 'REALIZADA', 'CANCELADA'];
+
+  ngOnChanges(changes: SimpleChanges): void {
+    const changedPrefill =
+      'prefillMedicoId' in changes || 'prefillFecha' in changes || 'prefillHora' in changes;
+
+    if (changedPrefill) {
+      // Aplicamos prefill SIEMPRE que venga (mejor UX para “agendar desde calendario”)
+      if (this.prefillMedicoId !== null) this.medicoId = this.prefillMedicoId;
+      if (this.prefillFecha) this.fecha = this.prefillFecha;
+      if (this.prefillHora) this.hora = this.prefillHora;
+    }
+  }
 
   submit(): void {
     if (!this.paciente.trim() || !this.medicoId || !this.fecha || !this.hora) return;
@@ -48,6 +66,7 @@ export class CitaForm {
       estado: this.estado,
     });
 
+    // limpiar (pero dejamos médico/fecha/hora tal cual si venían precargados? aquí lo dejamos limpio total)
     this.paciente = '';
     this.medicoId = null;
     this.fecha = '';
