@@ -1,96 +1,75 @@
-from django.utils import timezone
-from django.db.models import Count
-from django.db.models.functions import TruncWeek, TruncMonth
-from rest_framework.viewsets import ModelViewSet
+from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+
+from django.utils import timezone
+from datetime import timedelta
+from django.db.models import Count
+from django.db.models.functions import TruncWeek, TruncMonth
 
 from .models import Cita
 from .serializers import CitaSerializer
 
 
-class CitaViewSet(ModelViewSet):
-    queryset = Cita.objects.select_related('medico').all().order_by('-fecha_hora')
+class CitaViewSet(viewsets.ModelViewSet):
+    queryset = Cita.objects.all().order_by("-fecha_hora")
     serializer_class = CitaSerializer
 
     def get_queryset(self):
-        queryset = super().get_queryset()
-        params = self.request.query_params
+        qs = super().get_queryset()
 
-        paciente = params.get('paciente')
-        medico = params.get('medico')
-        estado = params.get('estado')
-        especialidad = params.get('especialidad')
-        fecha_inicio = params.get('fecha_inicio')
-        fecha_fin = params.get('fecha_fin')
+        paciente = self.request.query_params.get("paciente")
+        medico = self.request.query_params.get("medico")
+        estado = self.request.query_params.get("estado")
+        especialidad = self.request.query_params.get("especialidad")
+        fecha_inicio = self.request.query_params.get("fecha_inicio")
+        fecha_fin = self.request.query_params.get("fecha_fin")
 
         if paciente:
-            queryset = queryset.filter(paciente__icontains=paciente)
-
+            qs = qs.filter(paciente__icontains=paciente)
         if medico:
-            queryset = queryset.filter(medico__id=medico)
-
+            qs = qs.filter(medico_id=medico)
         if estado:
-            queryset = queryset.filter(estado=estado)
-
+            qs = qs.filter(estado=estado)
         if especialidad:
-            queryset = queryset.filter(medico__especialidad__icontains=especialidad)
+            qs = qs.filter(medico__especialidad__icontains=especialidad)
+        if fecha_inicio:
+            qs = qs.filter(fecha_hora__gte=fecha_inicio)
+        if fecha_fin:
+            qs = qs.filter(fecha_hora__lte=fecha_fin)
 
-        # Rango de fechas: se recomienda enviar ISO (YYYY-MM-DD o ISO datetime)
-        if fecha_inicio and fecha_fin:
-            queryset = queryset.filter(fecha_hora__range=[fecha_inicio, fecha_fin])
+        return qs
 
-        return queryset
-
-    @action(detail=False, methods=['get'])
+    @action(detail=False, methods=["get"])
     def proximas(self, request):
-        """
-        Retorna citas próximas dentro de N horas (default 24).
-        Ejemplo: /api/citas/proximas/?horas=24
-        """
-        horas = int(request.query_params.get('horas', 24))
-        ahora = timezone.now()
-        limite = ahora + timezone.timedelta(hours=horas)
+        horas = int(request.query_params.get("horas", "24"))
+        now = timezone.now()
+        to = now + timedelta(hours=horas)
 
-        citas = Cita.objects.select_related('medico').filter(
-            fecha_hora__gte=ahora,
-            fecha_hora__lte=limite
-        ).order_by('fecha_hora')
+        qs = (
+            Cita.objects
+            .filter(fecha_hora__gte=now, fecha_hora__lte=to)
+            .exclude(estado="CANCELADA")
+            .order_by("fecha_hora")
+        )
+        return Response(CitaSerializer(qs, many=True).data)
 
-        data = CitaSerializer(citas, many=True).data
-        return Response({
-            "horas": horas,
-            "total": len(data),
-            "citas": data
-        })
-
-    @action(detail=False, methods=['get'])
+    @action(detail=False, methods=["get"])
     def stats(self, request):
-        """
-        Estadísticas: cantidad de citas por semana y por mes.
-        Retorna dos arreglos: weekly y monthly.
-        """
-        qs = Cita.objects.all()
+        qs = Cita.objects.exclude(estado="CANCELADA")
 
-        weekly = (
-            qs.annotate(week=TruncWeek('fecha_hora'))
-              .values('week')
-              .annotate(total=Count('id'))
-              .order_by('week')
+        by_week = (
+            qs.annotate(w=TruncWeek("fecha_hora"))
+              .values("w").annotate(total=Count("id"))
+              .order_by("w")
         )
-
-        monthly = (
-            qs.annotate(month=TruncMonth('fecha_hora'))
-              .values('month')
-              .annotate(total=Count('id'))
-              .order_by('month')
+        by_month = (
+            qs.annotate(m=TruncMonth("fecha_hora"))
+              .values("m").annotate(total=Count("id"))
+              .order_by("m")
         )
-
-        # Convertimos datetimes a string ISO para que Angular los consuma fácil
-        weekly_out = [{"week": item["week"].date().isoformat() if item["week"] else None, "total": item["total"]} for item in weekly]
-        monthly_out = [{"month": item["month"].date().isoformat() if item["month"] else None, "total": item["total"]} for item in monthly]
 
         return Response({
-            "weekly": weekly_out,
-            "monthly": monthly_out
+            "by_week": list(by_week),
+            "by_month": list(by_month),
         })
